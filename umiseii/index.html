@@ -76,14 +76,14 @@
     body::before {
       background:
         linear-gradient(rgba(20, 14, 35, 0.35), rgba(20, 14, 35, 0.35)),
-        url('./assets/images/background-night.png') no-repeat center center / cover fixed;
+        url('./assets/bg/background-night.webp') no-repeat center center / cover fixed;
       opacity: 0;
     }
 
     body::after {
       background:
         linear-gradient(rgba(20, 14, 35, 0.35), rgba(20, 14, 35, 0.35)),
-        url('./assets/images/background.png') no-repeat center center / cover fixed;
+        url('./assets/bg/background.webp') no-repeat center center / cover fixed;
       opacity: 1;
     }
 
@@ -1364,6 +1364,74 @@
       .lanyard-card, .lanyard-card:hover { transition: opacity 0.25s ease, visibility 0.25s ease; }
     }
 
+
+    /* ===== Glow reveal ===== */
+    @property --r { syntax: '<length>'; inherits: false; initial-value: -260px; }
+    .splash {
+      -webkit-mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent var(--r), #000 calc(var(--r) + 260px));
+      mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent var(--r), #000 calc(var(--r) + 260px));
+    }
+    .splash.gone { --r: 150vmax; opacity: 1; transition: --r 1.4s ease-in-out, visibility 0s linear 1.4s; }
+    .splash-name { animation: slideUp 0.5s ease forwards; }
+    .splash-hint { animation: fadeIn 0.3s ease forwards 0.4s, twinkle 2s ease-in-out 0.7s infinite; }
+    @keyframes twinkle { 50% { text-shadow: 0 0 10px var(--pop2), 0 0 18px var(--pop); } }
+    .splash.gone ~ .edges::before {
+      content: ''; position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen;
+      background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), var(--pop2), transparent 65%);
+      animation: bloom 2.2s ease-out;
+    }
+    @keyframes bloom { 30% { opacity: 0.6; } }
+    @keyframes settle { from { opacity: 0; filter: blur(6px) brightness(1.6); } }
+    .splash.gone ~ #home-view { animation: settle 1.4s ease backwards; }
+    .splash.gone ~ #home-view .socials a { animation: settle 0.9s ease backwards; }
+    .splash.gone ~ #home-view .socials a:nth-child(2) { animation-delay: 0.1s; }
+    .splash.gone ~ #home-view .socials a:nth-child(3) { animation-delay: 0.2s; }
+    .splash.gone ~ #home-view .socials a:nth-child(4) { animation-delay: 0.3s; }
+    .splash.gone ~ #home-view .socials a:nth-child(n+5) { animation-delay: 0.4s; }
+    .socials a:hover { filter: drop-shadow(0 0 7px var(--pop2)) brightness(1.15); }
+
+    /* ===== Even alignment and one font ===== */
+    main { box-sizing: border-box; gap: 1.1rem; }
+    h1 { padding-left: 0.12em; }
+    .bio-slot { display: grid; }
+    .bio-slot > p { grid-area: 1 / 1; max-width: 85vw; text-wrap: balance; }
+    .bio-slot > p[hidden] { display: block; visibility: hidden; }
+    .socials { justify-content: center; margin: 0; padding: 0; }
+    .track { gap: 6px; }
+    .track-name, .track-sub { font-family: 'Press Start 2P', monospace; line-height: 1.6; letter-spacing: 0; }
+    .track-name { align-items: center; font-size: 0.55rem; }
+    .track-icon { width: 0.8rem; margin-right: 0.5rem; }
+    .track-sub { padding-left: 1.3rem; font-size: 0.45rem; }
+    footer { gap: 6px; line-height: 1.6; }
+
+    /* ===== Gallery ===== */
+    .gallery-top { display: grid; grid-template-columns: 1fr auto 1fr; }
+    .gallery-back { justify-self: start; }
+    .gallery-title { display: block; font-size: 0.9rem; color: var(--pop2); text-shadow: 0 0 14px var(--pop2); }
+    .gallery-grid { column-count: 4; column-gap: 1.2rem; padding-top: 0.8rem; }
+    .gallery-piece { margin-bottom: 1.2rem; border-radius: 18px; }
+    .gallery-piece:nth-child(3n+2) { transition-delay: 0.1s, 0.1s, 0s; }
+    .gallery-piece:nth-child(3n) { transition-delay: 0.2s, 0.2s, 0s; }
+    .gallery-piece::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      box-shadow: inset 0 0 0 2px var(--pop2), inset 0 0 24px var(--pop2);
+      opacity: 0; transition: opacity 0.35s ease;
+    }
+    .gallery-piece:hover::after, .gallery-piece:focus-visible::after { opacity: 0.8; }
+    .gallery-piece:hover img { transform: scale(1.03); }
+    @media (max-width: 1200px) { .gallery-grid { column-count: 3; } }
+    @media (max-width: 768px) {
+      .track { bottom: 92px; }
+      .track-sub { padding-left: 0; }
+    }
+    @media (max-width: 700px) { .gallery-grid { column-count: 2; column-gap: 0.7rem; } .gallery-piece { margin-bottom: 0.7rem; } }
+    @media (max-width: 480px) { .gallery-grid { column-count: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .splash.gone { opacity: 0; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+      .splash-hint { animation: fadeIn 0.3s ease forwards; }
+      .splash.gone ~ .edges::before, .splash.gone ~ #home-view, .splash.gone ~ #home-view .socials a { animation: none; }
+      .gallery-piece { transition-delay: 0s; }
+    }
   </style>
 </head>
 
@@ -1374,7 +1442,7 @@
   </button>
   <div id="splash" class="splash">
     <div class="splash-inner">
-      <img class="splash-name" src="./assets/icons/intro.png" alt="Umiseii" />
+      <img class="splash-name" src="./assets/icons/intro.webp" alt="Umiseii" />
       <div class="splash-hint">click here to continue</div>
     </div>
   </div>
@@ -1392,8 +1460,10 @@
 
   <main id="home-view">
     <h1 id="name" onclick="onNameClick(event)">Umiseii</h1>
-    <p id="bio">Vartist - Designer - Vsinger</p>
-    <p id="boop" hidden>boop</p>
+    <div class="bio-slot">
+      <p id="bio">Vartist - Designer - Vsinger</p>
+      <p id="boop" hidden>boop</p>
+    </div>
 
     <nav class="socials" aria-label="Social links">
       <a href="https://x.com/UmiSeii" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
@@ -1670,7 +1740,9 @@
       splash?.classList.add('gone');
     }
 
-    splash?.addEventListener('click', () => {
+    splash?.addEventListener('click', (e) => {
+      document.documentElement.style.setProperty('--x', e.clientX + 'px');
+      document.documentElement.style.setProperty('--y', e.clientY + 'px');
       splash.classList.add('gone');
       tryStartMusic();
     });
